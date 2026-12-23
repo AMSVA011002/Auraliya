@@ -201,9 +201,11 @@ CREATE TABLE IF NOT EXISTS customer_messages (
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     email VARCHAR(254) NOT NULL,
+    unsubscribe_token CHAR(64) NOT NULL,
     subscribed_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uq_newsletter_email (email)
+    UNIQUE KEY uq_newsletter_email (email),
+    UNIQUE KEY uq_newsletter_unsubscribe_token (unsubscribe_token)
 ) ENGINE=InnoDB;
 
 INSERT IGNORE INTO products (id, sku, name, category, description, image_path, price_lkr, badge, stock_quantity, is_featured) VALUES

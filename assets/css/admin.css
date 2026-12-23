@@ -80,6 +80,9 @@
 .admin-alert ul { margin: 0; padding-left: 17px; }
 .admin-muted { color: #89909d; font-size: 9px; }
 .admin-form-panel { max-width: 900px; }
+.admin-promotion-fields { margin-top: 16px; }
+.admin-promotion-confirm { display: flex; align-items: start; gap: 9px; margin-top: 18px; color: #656b79; font-size: 9px; }
+.admin-promotion-confirm input { flex: 0 0 auto; margin-top: 2px; accent-color: #3d8845; }
 .admin-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .admin-form-field { display: flex; flex-direction: column; gap: 7px; }
 .admin-form-field.full-width { grid-column: 1 / -1; }

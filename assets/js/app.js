@@ -143,7 +143,9 @@
             document.querySelector(".category-pill.active")?.classList.remove("active");
             button.classList.add("active");
             productCards.forEach((card) => {
-                card.hidden = button.dataset.filter !== "All" && card.dataset.category !== button.dataset.filter;
+                card.hidden = button.dataset.filter === "All"
+                    ? card.dataset.homeLatest !== "1"
+                    : card.dataset.category !== button.dataset.filter;
             });
         });
     });

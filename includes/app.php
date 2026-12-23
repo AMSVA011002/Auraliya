@@ -271,7 +271,7 @@ function activeProducts(
 
     $sortOptions = [
         'featured' => 'is_featured DESC, id DESC',
-        'newest' => 'id DESC',
+        'newest' => 'created_at DESC, id DESC',
         'price_asc' => 'price_lkr ASC, id DESC',
         'price_desc' => 'price_lkr DESC, id DESC',
         'name' => 'name ASC, id DESC',

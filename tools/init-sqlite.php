@@ -46,8 +46,24 @@ if ($hasProducts) {
             $pdo->exec('ALTER TABLE orders ADD COLUMN ' . $column . ' ' . $definition);
         }
     }
+
+}
+$subscriberColumns = array_column($pdo->query('PRAGMA table_info(newsletter_subscribers)')->fetchAll(), 'name');
+if ($subscriberColumns !== [] && !in_array('unsubscribe_token', $subscriberColumns, true)) {
+    $pdo->exec('ALTER TABLE newsletter_subscribers ADD COLUMN unsubscribe_token TEXT');
+    $pdo->exec(
+        "UPDATE newsletter_subscribers
+         SET unsubscribe_token = lower(hex(randomblob(32)))
+         WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''"
+    );
 }
 $pdo->exec($schema);
+$pdo->exec(
+    "UPDATE newsletter_subscribers
+     SET unsubscribe_token = lower(hex(randomblob(32)))
+     WHERE unsubscribe_token IS NULL OR unsubscribe_token = ''"
+);
+$pdo->exec('CREATE UNIQUE INDEX IF NOT EXISTS uq_newsletter_unsubscribe_token ON newsletter_subscribers(unsubscribe_token)');
 $pdo->exec(
     "INSERT OR IGNORE INTO product_categories (name)
      SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND category <> ''"

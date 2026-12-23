@@ -8,7 +8,7 @@ $tone = match ($product['category']) {
     default => 'lavender',
 };
 ?>
-<div class="col-6 col-lg-3 product-column" data-category="<?= e($product['category']) ?>">
+<div class="col-6 col-lg-3 product-column" data-category="<?= e($product['category']) ?>"<?php if (array_key_exists('home_latest', $product)): ?> data-home-latest="<?= $product['home_latest'] ? '1' : '0' ?>"<?= $product['home_latest'] ? '' : ' hidden' ?><?php endif; ?>>
     <article class="product-card">
         <div class="product-image-wrap <?= e($tone) ?>">
             <a class="product-image-link" href="product.php?id=<?= $productId ?>" aria-label="View <?= e($product['name']) ?>">

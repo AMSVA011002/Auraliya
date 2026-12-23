@@ -3,3 +3,4 @@
 /database/*.sqlite-wal
 /uploads/products/
 /uploads/profiles/
+/vendor/

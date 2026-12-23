@@ -56,6 +56,12 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
    mysql -u root -p < database/upgrade-catalog-management.sql
    ```
 
+   Apply the newsletter unsubscribe-token migration once before using promotional email on an existing database:
+
+   ```sh
+   mysql -u root -p < database/upgrade-newsletter-unsubscribe.sql
+   ```
+
 4. Create the first admin account from a terminal. No default admin credentials are installed:
 
    ```sh
@@ -109,7 +115,7 @@ php tools\create-admin.php admin@example.com "Store Manager" "Use-a-unique-passw
 php -S 127.0.0.1:8000
 ```
 
-`tools/init-sqlite.php` initializes a new database or upgrades an existing preview database with the current payment, gallery, category, artwork-library, customer/admin profile-image, and tracking schema. Existing product categories are added to the managed category list. Keep the SQLite file outside the web root.
+`tools/init-sqlite.php` initializes a new database or upgrades an existing preview database with the current payment, gallery, category, artwork-library, customer/admin profile-image, tracking, and newsletter unsubscribe schema. Existing product categories are added to the managed category list. Keep the SQLite file outside the web root.
 
 The preview creates sample products, but no accounts. To add a local sample admin after initializing the database, run:
 
@@ -136,7 +142,31 @@ Keep the preview bound to `127.0.0.1`; PHP's development server does not apply A
 - Customers can edit their details, review order history, and follow the tracking number/link added by an admin. Order status changes are recorded in the order timeline.
 - Editable About, Privacy, Terms, Shipping, and Returns pages are seeded with starter copy. Policy text is a draft template, not legal advice; replace it with details reviewed for your business before publishing.
 - Contact-form submissions are stored in the admin Messages inbox.
+- Admins can send image-attached promotional emails from **Messages** to newsletter subscribers, subscribed customer accounts, or both. Customer accounts that have not separately subscribed to the newsletter are excluded. Each address receives an individual email with an unsubscribe link.
 - See [SECURITY.md](SECURITY.md) for security controls and deployment guidance.
+
+## Promotional email setup
+
+Install the mailer dependency from the project directory:
+
+```powershell
+composer install
+```
+
+Configure these environment variables in the PHP/Apache process before sending campaigns. Keep SMTP credentials out of source control:
+
+```text
+MAIL_HOST
+MAIL_PORT=587
+MAIL_USERNAME
+MAIL_PASSWORD
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS
+MAIL_FROM_NAME=Auraliya Luxe
+APP_BASE_URL
+```
+
+Use the SMTP details supplied by your email provider and an HTTPS `APP_BASE_URL` in production. Promotional images may be attached as JPEG, PNG, or WebP files (up to five, each smaller than 4 MB, with a 15 MB combined limit). Newsletter recipients can remove their address from future campaigns through the included unsubscribe link.
 
 ## Payments
 

@@ -18,13 +18,14 @@ if ($email === false || strlen($email) > 254) {
 
 try {
     $driver = database()->getAttribute(PDO::ATTR_DRIVER_NAME);
+    $unsubscribeToken = bin2hex(random_bytes(32));
     $sql = $driver === 'sqlite'
-        ? 'INSERT INTO newsletter_subscribers (email) VALUES (:email)
+        ? 'INSERT INTO newsletter_subscribers (email, unsubscribe_token) VALUES (:email, :unsubscribe_token)
            ON CONFLICT(email) DO UPDATE SET subscribed_at = CURRENT_TIMESTAMP'
-        : 'INSERT INTO newsletter_subscribers (email) VALUES (:email)
+        : 'INSERT INTO newsletter_subscribers (email, unsubscribe_token) VALUES (:email, :unsubscribe_token)
            ON DUPLICATE KEY UPDATE subscribed_at = CURRENT_TIMESTAMP';
     $statement = database()->prepare($sql);
-    $statement->execute(['email' => $email]);
+    $statement->execute(['email' => $email, 'unsubscribe_token' => $unsubscribeToken]);
     jsonResponse(200, ['message' => 'You’re on the list. Keep an eye on your inbox!']);
 } catch (PDOException $exception) {
     error_log('Auraliya newsletter subscription failed: ' . $exception->getMessage());

@@ -177,8 +177,10 @@ CREATE INDEX IF NOT EXISTS idx_customer_messages_status ON customer_messages(sta
 CREATE TABLE IF NOT EXISTS newsletter_subscribers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     email TEXT NOT NULL UNIQUE,
+    unsubscribe_token TEXT NOT NULL,
     subscribed_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE UNIQUE INDEX IF NOT EXISTS uq_newsletter_unsubscribe_token ON newsletter_subscribers(unsubscribe_token);
 
 INSERT OR IGNORE INTO products (id, sku, name, category, description, image_path, price_lkr, badge, stock_quantity, is_featured) VALUES
     (1, 'BATIK-0001', 'The Kandy Wrap', 'Apparel', 'Hand-dyed cotton wrap · 2.2 m.', 'assets/images/kandy-wrap.svg', 12800, 'Bestseller', 12, 1),

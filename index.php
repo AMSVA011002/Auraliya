@@ -3,7 +3,22 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/layout.php';
 
-$products = array_slice(activeProducts(), 0, 4);
+$latestProducts = activeProducts(limit: 40, sort: 'newest');
+$productsById = [];
+foreach ($latestProducts as $product) {
+    $product['home_latest'] = true;
+    $productsById[(int) $product['id']] = $product;
+}
+foreach (['Apparel', 'Accessories', 'Home'] as $category) {
+    foreach (activeProducts(category: $category, limit: 40, sort: 'newest') as $product) {
+        $productId = (int) $product['id'];
+        if (!array_key_exists($productId, $productsById)) {
+            $product['home_latest'] = false;
+            $productsById[$productId] = $product;
+        }
+    }
+}
+$products = array_values($productsById);
 renderSiteStart('Sri Lankan Batik · Handcrafted Island Style', 'Discover thoughtfully made Sri Lankan batik at Auraliya Luxe. Wear a little island sunshine.');
 ?>
 <main>
@@ -40,7 +55,7 @@ renderSiteStart('Sri Lankan Batik · Handcrafted Island Style', 'Discover though
                 <span class="eyebrow">A LITTLE SOMETHING LOVELY</span>
                 <h2>Pieces to make<br class="d-md-none"> <em>you feel at home.</em></h2>
             </div>
-            <a href="shop.php" class="text-link">Explore the collection <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+            <a href="shop.php" class="text-link explore-collection-link">Explore the collection <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         </div>
 
         <div class="category-pills" role="group" aria-label="Filter products by category">
