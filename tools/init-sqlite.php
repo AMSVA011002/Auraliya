@@ -27,6 +27,11 @@ if ($hasProducts) {
         $pdo->exec('ALTER TABLE customers ADD COLUMN profile_image_path TEXT');
     }
 
+    $adminColumns = array_column($pdo->query('PRAGMA table_info(admin_users)')->fetchAll(), 'name');
+    if ($adminColumns !== [] && !in_array('profile_image_path', $adminColumns, true)) {
+        $pdo->exec('ALTER TABLE admin_users ADD COLUMN profile_image_path TEXT');
+    }
+
     $orderColumns = array_column($pdo->query('PRAGMA table_info(orders)')->fetchAll(), 'name');
     $orderUpgrades = [
         'city' => "TEXT NOT NULL DEFAULT 'Colombo'",
@@ -43,4 +48,8 @@ if ($hasProducts) {
     }
 }
 $pdo->exec($schema);
+$pdo->exec(
+    "INSERT OR IGNORE INTO product_categories (name)
+     SELECT DISTINCT category FROM products WHERE category IS NOT NULL AND category <> ''"
+);
 fwrite(STDOUT, "SQLite storefront schema and sample products are ready.\n");

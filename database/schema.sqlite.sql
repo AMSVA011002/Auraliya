@@ -18,6 +18,18 @@ CREATE TABLE IF NOT EXISTS products (
 CREATE INDEX IF NOT EXISTS idx_products_category_active ON products(category, is_active);
 CREATE INDEX IF NOT EXISTS idx_products_featured ON products(is_featured, is_active);
 
+CREATE TABLE IF NOT EXISTS product_categories (
+    name TEXT PRIMARY KEY,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS product_artworks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    image_path TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS customers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     first_name TEXT NOT NULL,
@@ -35,6 +47,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
     full_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    profile_image_path TEXT,
     is_active INTEGER NOT NULL DEFAULT 1,
     last_login_at TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -172,6 +185,17 @@ INSERT OR IGNORE INTO products (id, sku, name, category, description, image_path
     (2, 'BATIK-0002', 'Cinnamon Bloom Scarf', 'Accessories', 'Artisan cotton voile scarf · 180 × 70 cm.', 'assets/images/cinnamon-bloom-scarf.svg', 6800, 'New', 18, 1),
     (3, 'BATIK-0003', 'Galle Garden Cushion', 'Home', 'Hand-printed cotton cushion cover · 45 × 45 cm.', 'assets/images/galle-garden-cushion.svg', 9200, '', 8, 0),
     (4, 'BATIK-0004', 'Sunset in Ella Pareo', 'Apparel', 'Hand-dyed cotton pareo · 1.8 m.', 'assets/images/sunset-ella-pareo.svg', 10500, 'Limited', 10, 1);
+
+INSERT OR IGNORE INTO product_categories (name) VALUES
+    ('Apparel'),
+    ('Accessories'),
+    ('Home');
+
+INSERT OR IGNORE INTO product_artworks (name, image_path) VALUES
+    ('The Kandy Wrap', 'assets/images/kandy-wrap.svg'),
+    ('Cinnamon Bloom Scarf', 'assets/images/cinnamon-bloom-scarf.svg'),
+    ('Galle Garden Cushion', 'assets/images/galle-garden-cushion.svg'),
+    ('Sunset in Ella Pareo', 'assets/images/sunset-ella-pareo.svg');
 
 INSERT OR IGNORE INTO product_images (product_id, image_path, sort_order, is_cover)
     SELECT id, image_path, 0, 1 FROM products;

@@ -19,6 +19,14 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
    mysql -u root -p < database/schema.sql
    ```
 
+   The schema seeds four starter products. To add the remaining sample items for a 100-product local catalog, run this from the project directory:
+
+   ```sh
+   php tools/seed-sample-products.php
+   ```
+
+   On XAMPP, use `C:\xampp\php\php.exe tools\seed-sample-products.php`. The seeder is safe to re-run; it skips sample SKUs that already exist.
+
 2. Set `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASSWORD` if the defaults (`127.0.0.1`, `3306`, `auraliya_luxe`, `root`, and an empty password) do not apply. Use a dedicated database account outside local development.
 
 3. If upgrading an existing database, back it up first. For the original minimal schema, run both migrations in order:
@@ -34,6 +42,18 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
 
    ```sh
    mysql -u root -p auraliya_luxe < database/upgrade-security.sql
+   ```
+
+   Existing installations should also apply the admin profile image migration once:
+
+   ```sh
+   mysql -u root -p < database/upgrade-admin-profile.sql
+   ```
+
+   Apply the catalog-management migration once to enable editable categories and the shared artwork library:
+
+   ```sh
+   mysql -u root -p < database/upgrade-catalog-management.sql
    ```
 
 4. Create the first admin account from a terminal. No default admin credentials are installed:
@@ -59,6 +79,23 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
 
    Storefront: <http://127.0.0.1:8000> · Admin: <http://127.0.0.1:8000/admin/login.php>
 
+### Local-only XAMPP demo accounts
+
+For local development only, create this sample admin from the project directory:
+
+```powershell
+C:\xampp\php\php.exe tools\create-admin.php demo.admin@example.test "Preview Administrator" "Local-Preview-Only-2026!"
+```
+
+Create the sample customer once through <http://localhost/register.php> using first name `Preview`, last name `Customer`, email `preview.customer@example.test`, and password `Local-Customer-Only-2026!`.
+
+| Account | Sign-in page | Email | Password |
+| --- | --- | --- | --- |
+| Admin | <http://localhost/admin/login.php> | `demo.admin@example.test` | `Local-Preview-Only-2026!` |
+| Customer | <http://localhost/login.php> | `preview.customer@example.test` | `Local-Customer-Only-2026!` |
+
+These are public sample credentials for a local, non-production XAMPP instance only. They are not added by `database/schema.sql`. Never use them on a public or production deployment; remove these accounts before exposing a local instance to a network.
+
 ## Local preview with SQLite
 
 MySQL remains the default and recommended database. For a local preview, enable PHP's `pdo_sqlite`, `fileinfo`, and `openssl` extensions and set `DB_DSN` to a database file outside the web root:
@@ -67,11 +104,12 @@ MySQL remains the default and recommended database. For a local preview, enable 
 $env:DB_DSN = "sqlite:$env:TEMP\auraliya-local.sqlite"
 $env:APP_BASE_URL = "http://127.0.0.1:8000"
 php tools\init-sqlite.php
+php tools\seed-sample-products.php
 php tools\create-admin.php admin@example.com "Store Manager" "Use-a-unique-password-12"
 php -S 127.0.0.1:8000
 ```
 
-`tools/init-sqlite.php` initializes a new database or adds the current storefront's new payment, gallery, profile, and tracking fields to an existing preview database. Keep the SQLite file outside the web root.
+`tools/init-sqlite.php` initializes a new database or upgrades an existing preview database with the current payment, gallery, category, artwork-library, customer/admin profile-image, and tracking schema. Existing product categories are added to the managed category list. Keep the SQLite file outside the web root.
 
 The preview creates sample products, but no accounts. To add a local sample admin after initializing the database, run:
 
@@ -86,6 +124,10 @@ Keep the preview bound to `127.0.0.1`; PHP's development server does not apply A
 ## Store management
 
 - The admin dashboard manages products, inventory, customer accounts, orders, payment methods, storefront copy, policy pages, and contact messages.
+- Admins can add, rename, and remove product categories from **Categories**. Categories used by products must be reassigned before removal.
+- Reusable product artwork is managed in **Artwork library**; images can be added, renamed, replaced, and removed when no product uses them. Product forms and product galleries can select library artwork.
+- New products receive a unique SKU generated from their name. Admins can upload up to 20 JPEG, PNG, or WebP images per product in the product form, preview them, and tick one to select the cover. Each image must be smaller than 4 MB and no larger than 8,000 × 8,000 pixels.
+- Admins can update their own name, sign-in email, and profile photo from the dashboard profile page, and can change their password after confirming the current password. They can also create additional admin accounts from **Admin users**.
 - Product galleries support up to 20 JPEG, PNG, or WebP images per product. Each upload must be **smaller than 4 MB** and no larger than 8,000 × 8,000 pixels. Customers may upload or remove a profile photo under the same per-image limit.
 - PHP upload settings must allow 20 files and a request body large enough for a full gallery. A suitable starting point is `upload_max_filesize=4M`, `post_max_size=90M`, and `max_file_uploads=20`.
 - Ensure the web server can write to both upload folders and blocks script execution there. The included `uploads/.htaccess` protects Apache deployments; configure equivalent rules in Nginx or another server. Uploaded files are ignored by Git.

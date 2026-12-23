@@ -211,7 +211,7 @@ function adminRecord(): ?array
     }
 
     $statement = database()->prepare(
-        'SELECT id, full_name, email FROM admin_users WHERE id = :id AND is_active = 1'
+        'SELECT id, full_name, email, profile_image_path FROM admin_users WHERE id = :id AND is_active = 1'
     );
     $statement->execute(['id' => $adminId]);
     $admin = $statement->fetch();
@@ -295,14 +295,14 @@ function productById(int $id): ?array
     return $product === false ? null : $product;
 }
 
-function allowedProductImages(): array
+function productCategories(): array
 {
-    return [
-        'assets/images/kandy-wrap.svg',
-        'assets/images/cinnamon-bloom-scarf.svg',
-        'assets/images/galle-garden-cushion.svg',
-        'assets/images/sunset-ella-pareo.svg',
-    ];
+    return array_column(database()->query('SELECT name FROM product_categories ORDER BY name')->fetchAll(), 'name');
+}
+
+function productArtworks(): array
+{
+    return database()->query('SELECT id, name, image_path FROM product_artworks ORDER BY name, id')->fetchAll();
 }
 
 function productImages(int $productId): array

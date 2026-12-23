@@ -37,6 +37,21 @@ CREATE TABLE IF NOT EXISTS product_images (
     CONSTRAINT fk_product_images_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS product_categories (
+    name VARCHAR(60) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (name)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS product_artworks (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(120) NOT NULL,
+    image_path VARCHAR(500) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_product_artworks_image_path (image_path)
+) ENGINE=InnoDB;
+
 CREATE TABLE IF NOT EXISTS customers (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     first_name VARCHAR(80) NOT NULL,
@@ -68,6 +83,7 @@ CREATE TABLE IF NOT EXISTS admin_users (
     full_name VARCHAR(160) NOT NULL,
     email VARCHAR(254) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
+    profile_image_path VARCHAR(500) NULL,
     is_active TINYINT(1) NOT NULL DEFAULT 1,
     last_login_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -195,6 +211,17 @@ INSERT IGNORE INTO products (id, sku, name, category, description, image_path, p
     (2, 'BATIK-0002', 'Cinnamon Bloom Scarf', 'Accessories', 'Artisan cotton voile scarf · 180 × 70 cm.', 'assets/images/cinnamon-bloom-scarf.svg', 6800, 'New', 18, 1),
     (3, 'BATIK-0003', 'Galle Garden Cushion', 'Home', 'Hand-printed cotton cushion cover · 45 × 45 cm.', 'assets/images/galle-garden-cushion.svg', 9200, '', 8, 0),
     (4, 'BATIK-0004', 'Sunset in Ella Pareo', 'Apparel', 'Hand-dyed cotton pareo · 1.8 m.', 'assets/images/sunset-ella-pareo.svg', 10500, 'Limited', 10, 1);
+
+INSERT IGNORE INTO product_categories (name) VALUES
+    ('Apparel'),
+    ('Accessories'),
+    ('Home');
+
+INSERT IGNORE INTO product_artworks (name, image_path) VALUES
+    ('The Kandy Wrap', 'assets/images/kandy-wrap.svg'),
+    ('Cinnamon Bloom Scarf', 'assets/images/cinnamon-bloom-scarf.svg'),
+    ('Galle Garden Cushion', 'assets/images/galle-garden-cushion.svg'),
+    ('Sunset in Ella Pareo', 'assets/images/sunset-ella-pareo.svg');
 
 INSERT IGNORE INTO product_images (product_id, image_path, sort_order, is_cover)
     SELECT id, image_path, 0, 1 FROM products;

@@ -74,6 +74,63 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             error_log('Auraliya product gallery upload failed: ' . $exception->getMessage());
             $errors[] = 'We could not save these images just now.';
         }
+    } elseif ($action === 'library') {
+        $artworkId = filter_var(inputString($_POST, 'artwork_id'), FILTER_VALIDATE_INT);
+        if ($artworkId === false || $artworkId === null || $artworkId < 1) {
+            $errors[] = 'Choose an artwork from the library.';
+        } else {
+            $artworkQuery = $pdo->prepare('SELECT image_path FROM product_artworks WHERE id = :id');
+            $artworkQuery->execute(['id' => $artworkId]);
+            $artworkPath = $artworkQuery->fetchColumn();
+            if (!is_string($artworkPath)) {
+                $errors[] = 'That artwork could not be found.';
+            } else {
+                $existingImageQuery = $pdo->prepare(
+                    'SELECT id FROM product_images WHERE product_id = :product_id AND image_path = :image_path ORDER BY is_cover DESC, id LIMIT 1'
+                );
+                $existingImageQuery->execute(['product_id' => $productId, 'image_path' => $artworkPath]);
+                $existingImageId = $existingImageQuery->fetchColumn();
+                $countQuery = $pdo->prepare('SELECT COUNT(*) FROM product_images WHERE product_id = :product_id');
+                $countQuery->execute(['product_id' => $productId]);
+                if ($existingImageId === false && (int) $countQuery->fetchColumn() >= MAX_PRODUCT_IMAGES) {
+                    $errors[] = 'This product already has the maximum of ' . MAX_PRODUCT_IMAGES . ' images.';
+                } else {
+                    try {
+                        $pdo->beginTransaction();
+                        $pdo->prepare('UPDATE product_images SET is_cover = 0 WHERE product_id = :product_id')
+                            ->execute(['product_id' => $productId]);
+                        if ($existingImageId !== false) {
+                            $pdo->prepare('UPDATE product_images SET is_cover = 1 WHERE id = :id AND product_id = :product_id')
+                                ->execute(['id' => $existingImageId, 'product_id' => $productId]);
+                        } else {
+                            $positionQuery = $pdo->prepare(
+                                'SELECT COALESCE(MAX(sort_order), -1) FROM product_images WHERE product_id = :product_id'
+                            );
+                            $positionQuery->execute(['product_id' => $productId]);
+                            $pdo->prepare(
+                                'INSERT INTO product_images (product_id, image_path, sort_order, is_cover)
+                                 VALUES (:product_id, :image_path, :sort_order, 1)'
+                            )->execute([
+                                'product_id' => $productId,
+                                'image_path' => $artworkPath,
+                                'sort_order' => (int) $positionQuery->fetchColumn() + 1,
+                            ]);
+                        }
+                        $pdo->prepare('UPDATE products SET image_path = :image_path, updated_at = CURRENT_TIMESTAMP WHERE id = :id')
+                            ->execute(['image_path' => $artworkPath, 'id' => $productId]);
+                        $pdo->commit();
+                        setFlash('success', 'Artwork from the library is now the product cover.');
+                        redirect('product-images.php?id=' . $productId);
+                    } catch (PDOException $exception) {
+                        if ($pdo->inTransaction()) {
+                            $pdo->rollBack();
+                        }
+                        error_log('Auraliya library artwork assignment failed: ' . $exception->getMessage());
+                        $errors[] = 'We could not assign that artwork just now.';
+                    }
+                }
+            }
+        }
     } elseif ($action === 'cover' || $action === 'delete') {
         $imageId = filter_var(inputString($_POST, 'image_id'), FILTER_VALIDATE_INT);
         if ($imageId === false || $imageId === null || $imageId < 1) {
@@ -135,7 +192,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             $reorder->execute(['sort_order' => $index, 'id' => $remainingImage['id']]);
                         }
                         $pdo->commit();
-                        removeUploadedImage((string) $image['image_path']);
+                        try {
+                            removeUploadedProductImageIfUnused($pdo, (string) $image['image_path']);
+                        } catch (PDOException $exception) {
+                            error_log('Auraliya product image cleanup failed: ' . $exception->getMessage());
+                        }
                         setFlash('success', 'Product image removed.');
                         redirect('product-images.php?id=' . $productId);
                     } catch (PDOException $exception) {
@@ -154,9 +215,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $images = productImages((int) $productId);
+$artworks = productArtworks();
 renderAdminStart('Product images', 'products');
 ?>
 <section class="admin-page-heading"><div><a class="admin-back-link" href="product-form.php?id=<?= (int) $productId ?>"><i class="bi bi-arrow-left" aria-hidden="true"></i> Back to product</a><h1>Product images</h1><p><?= e($product['name']) ?> · <?= count($images) ?> of <?= MAX_PRODUCT_IMAGES ?> images</p></div></section>
+<section class="admin-panel admin-form-panel">
+    <div class="admin-panel-heading"><div><h2>Use artwork from the library</h2><p class="admin-muted">Add shared artwork to this product and set it as the cover.</p></div></div>
+    <form method="post" action="product-images.php?id=<?= (int) $productId ?>">
+        <?= csrfField() ?><input type="hidden" name="action" value="library">
+        <div class="admin-form-field"><label for="artwork-id">Artwork</label><select id="artwork-id" name="artwork_id" required><?php foreach ($artworks as $artwork): ?><option value="<?= (int) $artwork['id'] ?>"><?= e($artwork['name']) ?></option><?php endforeach; ?></select></div>
+        <div class="admin-form-actions"><button class="admin-primary-button" type="submit" <?= $artworks === [] ? 'disabled' : '' ?>><i class="bi bi-images" aria-hidden="true"></i> Use as cover</button></div>
+    </form>
+</section>
 <section class="admin-panel admin-form-panel">
     <?php if ($errors !== []): ?><div class="admin-alert error" role="alert"><ul><?php foreach ($errors as $error): ?><li><?= e($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
     <form method="post" action="product-images.php?id=<?= (int) $productId ?>" enctype="multipart/form-data" class="admin-upload-form">

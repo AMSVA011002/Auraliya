@@ -125,3 +125,21 @@ function removeUploadedImage(string $relativePath): void
         error_log('Auraliya could not remove uploaded image: ' . $relativePath);
     }
 }
+
+function removeUploadedProductImageIfUnused(PDO $pdo, string $relativePath): void
+{
+    $statement = $pdo->prepare(
+        'SELECT
+            (SELECT COUNT(*) FROM product_artworks WHERE image_path = :artwork_path)
+            + (SELECT COUNT(*) FROM products WHERE image_path = :product_path)
+            + (SELECT COUNT(*) FROM product_images WHERE image_path = :gallery_path)'
+    );
+    $statement->execute([
+        'artwork_path' => $relativePath,
+        'product_path' => $relativePath,
+        'gallery_path' => $relativePath,
+    ]);
+    if ((int) $statement->fetchColumn() === 0) {
+        removeUploadedImage($relativePath);
+    }
+}
