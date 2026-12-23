@@ -73,6 +73,16 @@ php -S 127.0.0.1:8000
 
 `tools/init-sqlite.php` initializes a new database or adds the current storefront's new payment, gallery, profile, and tracking fields to an existing preview database. Keep the SQLite file outside the web root.
 
+The preview creates sample products, but no accounts. To add a local sample admin after initializing the database, run:
+
+```powershell
+php tools\create-admin.php demo.admin@example.test "Preview Administrator" "Local-Preview-Only-2026!"
+```
+
+Sign in at <http://127.0.0.1:8000/admin/login.php> with `demo.admin@example.test` / `Local-Preview-Only-2026!`. To try customer sign-in, create an account at <http://127.0.0.1:8000/register.php> using `preview.customer@example.test` / `Local-Customer-Only-2026!`. These are sample values for a loopback-only preview; they are not pre-seeded accounts and must never be used on a public deployment.
+
+Keep the preview bound to `127.0.0.1`; PHP's development server does not apply Apache `.htaccess` protections and is not suitable for a public or production deployment.
+
 ## Store management
 
 - The admin dashboard manages products, inventory, customer accounts, orders, payment methods, storefront copy, policy pages, and contact messages.
@@ -84,6 +94,7 @@ php -S 127.0.0.1:8000
 - Customers can edit their details, review order history, and follow the tracking number/link added by an admin. Order status changes are recorded in the order timeline.
 - Editable About, Privacy, Terms, Shipping, and Returns pages are seeded with starter copy. Policy text is a draft template, not legal advice; replace it with details reviewed for your business before publishing.
 - Contact-form submissions are stored in the admin Messages inbox.
+- See [SECURITY.md](SECURITY.md) for security controls and deployment guidance.
 
 ## Payments
 

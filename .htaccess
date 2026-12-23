@@ -1,0 +1,9 @@
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)\. - [F,L]
+    RewriteRule ^(?:config|database|includes|tools)(?:/|$) - [F,L,NC]
+</IfModule>
+
+<FilesMatch "(?i)^(?:.*\.(?:md|sql|ini|log|bak|dist|example)|\.gitignore)$">
+    Require all denied
+</FilesMatch>

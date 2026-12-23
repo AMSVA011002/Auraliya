@@ -14,6 +14,7 @@ function renderSiteStart(string $title, string $description = 'Thoughtfully made
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#f6f2eb">
         <meta name="description" content="<?= e($description) ?>">
+        <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
         <title><?= e($title) ?> · Auraliya Luxe</title>
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
