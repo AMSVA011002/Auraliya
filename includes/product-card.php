@@ -1,0 +1,35 @@
+<?php
+$productId = (int) $product['id'];
+$inStock = (int) $product['stock_quantity'] > 0;
+$tone = match ($product['category']) {
+    'Apparel' => 'sage',
+    'Accessories' => 'rose',
+    'Home' => 'sand',
+    default => 'lavender',
+};
+?>
+<div class="col-6 col-lg-3 product-column" data-category="<?= e($product['category']) ?>">
+    <article class="product-card">
+        <div class="product-image-wrap <?= e($tone) ?>">
+            <a class="product-image-link" href="product.php?id=<?= $productId ?>" aria-label="View <?= e($product['name']) ?>">
+                <img src="<?= e($product['image_path']) ?>" alt="<?= e($product['name']) ?>" loading="lazy">
+            </a>
+            <?php if ($product['badge'] !== ''): ?>
+                <span class="product-badge"><?= e($product['badge']) ?></span>
+            <?php endif; ?>
+            <?php if (!$inStock): ?>
+                <span class="product-stock-label">Sold out</span>
+            <?php endif; ?>
+            <?php if ($inStock): ?>
+                <button class="quick-add" type="button" data-product-id="<?= $productId ?>" aria-label="Add <?= e($product['name']) ?> to your bag"><i class="bi bi-plus-lg" aria-hidden="true"></i></button>
+            <?php endif; ?>
+        </div>
+        <div class="product-info">
+            <div class="product-title-line">
+                <h3><a href="product.php?id=<?= $productId ?>"><?= e($product['name']) ?></a></h3>
+                <span><?= e(moneyLkr((int) $product['price_lkr'])) ?></span>
+            </div>
+            <p><?= e($product['description']) ?></p>
+        </div>
+    </article>
+</div>

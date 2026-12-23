@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760">
+  <defs>
+    <linearGradient id="cloth" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#151d44"/>
+      <stop offset=".5" stop-color="#354c64"/>
+      <stop offset="1" stop-color="#793e45"/>
+    </linearGradient>
+    <pattern id="waves" width="150" height="150" patternUnits="userSpaceOnUse">
+      <path d="M-20 110Q20 65 60 110t80 0 80 0M-20 135Q20 90 60 135t80 0 80 0" fill="none" stroke="#e7b770" stroke-width="3"/>
+      <path d="M75 14c13 15 13 29 0 44-13-15-13-29 0-44Zm0 78c13 15 13 29 0 44-13-15-13-29 0-44Z" fill="none" stroke="#f0d8ad" stroke-width="2"/>
+      <circle cx="75" cy="75" r="5" fill="#d58a70"/>
+    </pattern>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#fff" stop-opacity=".17"/>
+      <stop offset=".52" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".79" stop-color="#060c3b" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".12"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="760" fill="#d9d5cd"/>
+  <path d="m45 21 553 46-53 673L28 689Z" fill="#121a3b" opacity=".25"/>
+  <path d="m20 13 572 54-45 667L26 686Z" fill="url(#cloth)"/>
+  <path d="m20 13 572 54-45 667L26 686Z" fill="url(#waves)" opacity=".9"/>
+  <path d="m20 13 163 16-64 671-93-14Z" fill="#fff" opacity=".13"/>
+  <path d="m445 53 147 14-45 667-112-11Z" fill="#090f2f" opacity=".24"/>
+  <path d="m20 13 572 54-45 667L26 686Z" fill="url(#fold)"/>
+  <path d="m32 37 543 50M35 664l535 47" fill="none" stroke="#f1d89d" stroke-width="4" stroke-opacity=".82"/>
+</svg>

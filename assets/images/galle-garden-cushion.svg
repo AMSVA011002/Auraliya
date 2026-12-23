@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760">
+  <defs>
+    <linearGradient id="fabric" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#f0e4cd"/>
+      <stop offset="1" stop-color="#d7c7a6"/>
+    </linearGradient>
+    <pattern id="leaves" width="110" height="110" patternUnits="userSpaceOnUse">
+      <path d="M55 92C52 66 40 46 20 28m35 64c4-26 16-46 36-64M55 68c-7-12-17-18-29-20m29 7c7-12 17-18 29-20" fill="none" stroke="#546c4d" stroke-width="3" stroke-linecap="round"/>
+      <path d="M26 30c-1 15 5 22 18 23-1-14-7-21-18-23Zm58 0c1 15-5 22-18 23 1-14 7-21 18-23ZM14 47c12-6 21-4 27 8-12 6-21 4-27-8Zm82 0c-12-6-21-4-27 8 12 6 21 4 27-8Z" fill="#6f865e"/>
+      <circle cx="55" cy="87" r="4" fill="#bd835a"/>
+    </pattern>
+    <filter id="shadow" x="-.2" y="-.2" width="1.4" height="1.5">
+      <feDropShadow dx="0" dy="18" stdDeviation="15" flood-color="#273226" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="640" height="760" fill="#e8e4d8"/>
+  <circle cx="520" cy="137" r="63" fill="#f4efe4"/>
+  <path d="M72 141Q90 116 126 116h390q36 0 48 31l23 451q-1 35-39 44-217 40-430-2-34-7-32-43Z" fill="#637652" filter="url(#shadow)"/>
+  <path d="M91 159q213-31 420 0l17 414q-217 35-433 0Z" fill="url(#fabric)"/>
+  <path d="M91 159q213-31 420 0l17 414q-217 35-433 0Z" fill="url(#leaves)" opacity=".95"/>
+  <path d="m91 178 420-3m-412 375q212 29 428 0" fill="none" stroke="#a77c51" stroke-width="4"/>
+  <path d="M110 160q-17 112-7 224m391-224q17 112 7 224" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="8"/>
+  <path d="M115 190h370m-365 350h374" stroke="#f7edda" stroke-opacity=".8" stroke-width="3" stroke-dasharray="2 12"/>
+</svg>

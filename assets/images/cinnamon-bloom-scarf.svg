@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 760">
+  <defs>
+    <linearGradient id="cloth" x1="0" y1="0" x2=".95" y2="1">
+      <stop stop-color="#9f493b"/>
+      <stop offset=".52" stop-color="#cc7960"/>
+      <stop offset="1" stop-color="#773e42"/>
+    </linearGradient>
+    <pattern id="flower" width="128" height="128" patternUnits="userSpaceOnUse">
+      <g fill="none" stroke="#f1d6a0" stroke-width="2">
+        <path d="M64 14c9 12 9 23 0 34-9-11-9-22 0-34Zm0 66c9 12 9 23 0 34-9-11-9-22 0-34ZM14 64c12-9 23-9 34 0-11 9-22 9-34 0Zm66 0c12-9 23-9 34 0-11 9-22 9-34 0Z"/>
+        <path d="M36 36c13 2 20 9 22 22-13-2-20-9-22-22Zm46 46c13 2 20 9 22 22-13-2-20-9-22-22ZM92 36c-13 2-20 9-22 22 13-2 20-9 22-22ZM46 82c-13 2-20 9-22 22 13-2 20-9 22-22Z"/>
+      </g>
+      <circle cx="64" cy="64" r="5" fill="#f5e8c9"/>
+    </pattern>
+    <linearGradient id="fold" x1="0" y1="0" x2="1" y2="0">
+      <stop stop-color="#fff" stop-opacity=".2"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".78" stop-color="#351e2a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".08"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="760" fill="#e7d8ca"/>
+  <path d="M63 15 591 43l18 671-548-30Z" fill="#63383a" opacity=".25"/>
+  <path d="M34 22 579 37l27 674-552-25Z" fill="url(#cloth)"/>
+  <path d="M34 22 579 37l27 674-552-25Z" fill="url(#flower)" opacity=".9"/>
+  <path d="m34 22 155 4-16 674-119-5Z" fill="#fff" opacity=".13"/>
+  <path d="m447 34 132 3 27 674-118-6Z" fill="#402a35" opacity=".18"/>
+  <path d="M34 22 579 37l27 674-552-25Z" fill="url(#fold)"/>
+  <path d="m46 43 520 13M51 687l539 24" fill="none" stroke="#f4deb2" stroke-width="4" stroke-opacity=".75"/>
+</svg>

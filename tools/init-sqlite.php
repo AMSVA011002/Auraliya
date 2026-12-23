@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+
+if (PHP_SAPI !== 'cli') {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/../config/database.php';
+
+$dsn = getenv('DB_DSN') ?: '';
+if (!str_starts_with($dsn, 'sqlite:')) {
+    fwrite(STDERR, "Set DB_DSN to a sqlite: path before initializing the local preview database.\n");
+    exit(1);
+}
+
+$schema = file_get_contents(__DIR__ . '/../database/schema.sqlite.sql');
+if ($schema === false) {
+    throw new RuntimeException('Could not read the SQLite schema.');
+}
+
+$pdo = database();
+$hasProducts = (bool) $pdo->query("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'products'")->fetchColumn();
+if ($hasProducts) {
+    $customerColumns = array_column($pdo->query('PRAGMA table_info(customers)')->fetchAll(), 'name');
+    if ($customerColumns !== [] && !in_array('profile_image_path', $customerColumns, true)) {
+        $pdo->exec('ALTER TABLE customers ADD COLUMN profile_image_path TEXT');
+    }
+
+    $orderColumns = array_column($pdo->query('PRAGMA table_info(orders)')->fetchAll(), 'name');
+    $orderUpgrades = [
+        'city' => "TEXT NOT NULL DEFAULT 'Colombo'",
+        'payment_method' => "TEXT NOT NULL DEFAULT 'cash_on_delivery'",
+        'payment_status' => "TEXT NOT NULL DEFAULT 'unpaid' CHECK (payment_status IN ('unpaid', 'pending', 'paid', 'failed', 'refunded'))",
+        'payment_reference' => 'TEXT',
+        'tracking_number' => 'TEXT',
+        'tracking_url' => 'TEXT',
+    ];
+    foreach ($orderUpgrades as $column => $definition) {
+        if ($orderColumns !== [] && !in_array($column, $orderColumns, true)) {
+            $pdo->exec('ALTER TABLE orders ADD COLUMN ' . $column . ' ' . $definition);
+        }
+    }
+}
+$pdo->exec($schema);
+fwrite(STDOUT, "SQLite storefront schema and sample products are ready.\n");
