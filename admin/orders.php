@@ -42,7 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     redirect('orders.php');
                 }
                 if ($currentStatus !== 'cancelled' && $status === 'cancelled') {
-                    if ($paymentStatus !== 'paid') {
+                    $paymentIsPaid = $currentOrder['payment_status'] === 'paid' || $paymentStatus === 'paid';
+                    if (!$paymentIsPaid || $paymentStatus === 'refunded') {
                         restoreOrderInventory($pdo, $orderId);
                     }
                 } elseif ($currentStatus === 'cancelled' && $status !== 'cancelled'

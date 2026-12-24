@@ -124,7 +124,10 @@ try {
 
         $updateOrder = $pdo->prepare(
             'UPDATE orders SET payment_status = :payment_status, payment_reference = :payment_reference,
-             status = :status, updated_at = CURRENT_TIMESTAMP WHERE id = :id'
+             status = :status, updated_at = CURRENT_TIMESTAMP
+             WHERE id = :id AND EXISTS (
+                 SELECT 1 FROM payment_gateway_settings WHERE id = 1 AND is_enabled = 1
+             )'
         );
         $updateOrder->execute([
             'payment_status' => $nextPaymentStatus,
