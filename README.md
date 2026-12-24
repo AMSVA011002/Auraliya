@@ -75,7 +75,7 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
    $env:APP_ENCRYPTION_KEY = (& php -r "echo base64_encode(random_bytes(32));")
    ```
 
-   Keep the same `APP_ENCRYPTION_KEY` after saving PayHere credentials, and back it up securely. Changing or losing it makes the stored merchant secret unreadable. Use an HTTPS `APP_BASE_URL` in production.
+   Keep the same `APP_ENCRYPTION_KEY` after saving PayHere credentials or SMTP passwords, and back it up securely. Changing or losing it makes stored secrets unreadable. Use an HTTPS `APP_BASE_URL` in production.
 
 6. Start PHP from the project directory and open the storefront:
 
@@ -142,10 +142,11 @@ Keep the preview bound to `127.0.0.1`; PHP's development server does not apply A
 - Customers can edit their details, review order history, and follow the tracking number/link added by an admin. Order status changes are recorded in the order timeline.
 - Editable About, Privacy, Terms, Shipping, and Returns pages are seeded with starter copy. Policy text is a draft template, not legal advice; replace it with details reviewed for your business before publishing.
 - Contact-form submissions are stored in the admin Messages inbox.
+- **Email settings** manages separate SMTP profiles for customer/admin notifications and promotional campaigns. A profile sends only when all required connection fields and its SMTP password are configured.
 - Admins can send image-attached promotional emails from **Messages** to newsletter subscribers, subscribed customer accounts, or both. Customer accounts that have not separately subscribed to the newsletter are excluded. Each address receives an individual email with an unsubscribe link.
 - See [SECURITY.md](SECURITY.md) for security controls and deployment guidance.
 
-## Promotional email setup
+## Email delivery setup
 
 Install the mailer dependency from the project directory:
 
@@ -153,20 +154,11 @@ Install the mailer dependency from the project directory:
 composer install
 ```
 
-Configure these environment variables in the PHP/Apache process before sending campaigns. Keep SMTP credentials out of source control:
+Set `APP_ENCRYPTION_KEY` and `APP_BASE_URL` in the PHP/Apache process as described above, then sign in as an admin and open **Email settings**. Enter the SMTP server, port, encryption mode, authentication username, sender address/name, and password for each profile you want to use. SMTP passwords are encrypted in the database with `APP_ENCRYPTION_KEY` and are never displayed again.
 
-```text
-MAIL_HOST
-MAIL_PORT=587
-MAIL_USERNAME
-MAIL_PASSWORD
-MAIL_ENCRYPTION=tls
-MAIL_FROM_ADDRESS
-MAIL_FROM_NAME=Auraliya Luxe
-APP_BASE_URL
-```
+The **Customer and admin notifications** profile sends order confirmations, customer order/payment updates, new-order alerts, contact-form alerts, and customer acknowledgements. Set its admin recipient to the mailbox that should receive store alerts. The **Promotional campaigns** profile is separate and is used only by campaigns sent from **Messages**. Leave either profile incomplete to disable its email sending.
 
-Use the SMTP details supplied by your email provider and an HTTPS `APP_BASE_URL` in production. Promotional images may be attached as JPEG, PNG, or WebP files (up to five, each smaller than 4 MB, with a 15 MB combined limit). Newsletter recipients can remove their address from future campaigns through the included unsubscribe link.
+For the supplied mailbox, use `mail.susithavirajaravindatest.xyz`, SMTP port `465`, and SSL/TLS with the mailbox address as the SMTP username; enter its password in the admin form. IMAP and POP3 settings are not needed for outbound mail. Use the SMTP details supplied by your email provider and an HTTPS `APP_BASE_URL` in production. Promotional sends require a valid `APP_BASE_URL` so unsubscribe links work. Promotional images may be attached as JPEG, PNG, or WebP files (up to five, each smaller than 4 MB, with a 15 MB combined limit). Newsletter recipients can remove their address from future campaigns through the included unsubscribe link.
 
 ## Payments
 

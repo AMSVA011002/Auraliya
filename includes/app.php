@@ -371,12 +371,12 @@ function enabledPaymentMethods(): array
 function encryptionKey(): string
 {
     if (!function_exists('openssl_encrypt') || !function_exists('openssl_decrypt')) {
-        throw new RuntimeException('The PHP OpenSSL extension is required to manage payment credentials.');
+        throw new RuntimeException('The PHP OpenSSL extension is required to manage encrypted credentials.');
     }
     $encoded = getenv('APP_ENCRYPTION_KEY');
     $key = is_string($encoded) ? base64_decode($encoded, true) : false;
     if (!is_string($key) || strlen($key) !== 32) {
-        throw new RuntimeException('Set APP_ENCRYPTION_KEY to a base64-encoded 32-byte key before saving payment credentials.');
+        throw new RuntimeException('Set APP_ENCRYPTION_KEY to a base64-encoded 32-byte key before saving encrypted credentials.');
     }
     return $key;
 }
@@ -387,7 +387,7 @@ function encryptSecret(string $secret): string
     $tag = '';
     $ciphertext = openssl_encrypt($secret, 'aes-256-gcm', encryptionKey(), OPENSSL_RAW_DATA, $iv, $tag, '', 16);
     if (!is_string($ciphertext) || strlen($tag) !== 16) {
-        throw new RuntimeException('The payment credential could not be encrypted.');
+        throw new RuntimeException('The secret could not be encrypted.');
     }
     return base64_encode($iv . $tag . $ciphertext);
 }
@@ -396,14 +396,14 @@ function decryptSecret(string $encrypted): string
 {
     $payload = base64_decode($encrypted, true);
     if (!is_string($payload) || strlen($payload) < 29) {
-        throw new RuntimeException('The stored payment credential is invalid.');
+        throw new RuntimeException('The stored secret is invalid.');
     }
     $iv = substr($payload, 0, 12);
     $tag = substr($payload, 12, 16);
     $ciphertext = substr($payload, 28);
     $secret = openssl_decrypt($ciphertext, 'aes-256-gcm', encryptionKey(), OPENSSL_RAW_DATA, $iv, $tag, '');
     if (!is_string($secret)) {
-        throw new RuntimeException('The stored payment credential could not be decrypted. Check APP_ENCRYPTION_KEY.');
+        throw new RuntimeException('The stored secret could not be decrypted. Check APP_ENCRYPTION_KEY.');
     }
     return $secret;
 }

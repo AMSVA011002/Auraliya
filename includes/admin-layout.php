@@ -35,6 +35,7 @@ function renderAdminStart(string $title, string $active): void
             <a class="<?= $active === 'orders' ? 'active' : '' ?>" href="orders.php"><i class="bi bi-box-seam" aria-hidden="true"></i> Orders</a>
             <a class="<?= $active === 'customers' ? 'active' : '' ?>" href="customers.php"><i class="bi bi-people" aria-hidden="true"></i> Customers</a>
             <a class="<?= $active === 'messages' ? 'active' : '' ?>" href="messages.php"><i class="bi bi-chat-dots" aria-hidden="true"></i> Messages</a>
+            <a class="<?= $active === 'email' ? 'active' : '' ?>" href="email-settings.php"><i class="bi bi-envelope-at" aria-hidden="true"></i> Email settings</a>
             <a class="<?= $active === 'settings' ? 'active' : '' ?>" href="settings.php"><i class="bi bi-sliders" aria-hidden="true"></i> Store settings</a>
             <a class="<?= $active === 'pages' ? 'active' : '' ?>" href="pages.php"><i class="bi bi-file-text" aria-hidden="true"></i> Content pages</a>
             <a class="<?= $active === 'payments' ? 'active' : '' ?>" href="payments.php"><i class="bi bi-credit-card" aria-hidden="true"></i> Payments</a>

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/admin-layout.php';
 require_once __DIR__ . '/../includes/media.php';
+require_once __DIR__ . '/../includes/email.php';
 $admin = requireAdmin();
 
 $allowedStatuses = ['new', 'read', 'replied'];
@@ -113,23 +114,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = 'There are no eligible opted-in recipients in that audience.';
         }
 
-        $mailHost = trim((string) (getenv('MAIL_HOST') ?: ''));
-        $mailPort = filter_var(getenv('MAIL_PORT') ?: '587', FILTER_VALIDATE_INT);
-        $mailUsername = (string) (getenv('MAIL_USERNAME') ?: '');
-        $mailPassword = (string) (getenv('MAIL_PASSWORD') ?: '');
-        $mailEncryption = strtolower(trim((string) (getenv('MAIL_ENCRYPTION') ?: 'tls')));
-        $fromAddress = filter_var(getenv('MAIL_FROM_ADDRESS') ?: '', FILTER_VALIDATE_EMAIL);
-        $fromName = trim((string) (getenv('MAIL_FROM_NAME') ?: 'Auraliya Luxe'));
+        $promotionMailSettings = emailProfileSettings('promotions');
         $baseUrl = rtrim(trim((string) (getenv('APP_BASE_URL') ?: '')), '/');
         $baseUrlParts = $baseUrl !== '' ? parse_url($baseUrl) : false;
         $baseScheme = is_array($baseUrlParts) && isset($baseUrlParts['scheme'])
             ? strtolower($baseUrlParts['scheme'])
             : '';
-        if ($mailHost === '' || preg_match('/[\r\n]/', $mailHost) || $mailPort === false || $mailPort < 1 || $mailPort > 65535
-            || $mailUsername === '' || $mailPassword === '' || $fromAddress === false || $fromName === ''
-            || strlen($fromName) > 160 || preg_match('/[\r\n]/', $fromName)
-            || !in_array($mailEncryption, ['tls', 'ssl'], true)) {
-            $errors[] = 'Configure MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD, MAIL_ENCRYPTION, MAIL_FROM_ADDRESS, and MAIL_FROM_NAME before sending.';
+        if ($promotionMailSettings === null) {
+            $errors[] = 'Configure a complete promotional SMTP profile in Admin → Email settings before sending.';
         }
         $localHosts = ['localhost', '127.0.0.1', '::1'];
         if (!is_array($baseUrlParts) || !isset($baseUrlParts['scheme'], $baseUrlParts['host'])
@@ -164,19 +156,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $unsubscribeUrl = $unsubscribeBaseUrl . rawurlencode((string) $recipient['unsubscribe_token']);
                 try {
-                    $mailer = new PHPMailer\PHPMailer\PHPMailer(true);
-                    $mailer->isSMTP();
-                    $mailer->Host = $mailHost;
-                    $mailer->SMTPAuth = true;
-                    $mailer->Username = $mailUsername;
-                    $mailer->Password = $mailPassword;
-                    $mailer->Port = (int) $mailPort;
-                    $mailer->SMTPSecure = $mailEncryption === 'ssl'
-                        ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS
-                        : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS;
-                    $mailer->Timeout = 20;
-                    $mailer->CharSet = PHPMailer\PHPMailer\PHPMailer::CHARSET_UTF8;
-                    $mailer->setFrom((string) $fromAddress, $fromName);
+                    $mailer = createConfiguredMailer('promotions', $promotionMailSettings);
+                    if ($mailer === null) {
+                        $failedCount++;
+                        continue;
+                    }
                     $mailer->addAddress((string) $recipient['email']);
                     $mailer->addCustomHeader('List-Unsubscribe', '<' . $unsubscribeUrl . '>');
                     foreach ($attachments as $index => $attachment) {

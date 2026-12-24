@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/app.php';
+require_once __DIR__ . '/../includes/email.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -33,6 +34,20 @@ try {
         'subject' => $subject,
         'message' => $message,
     ]);
+    $messageHtml = '<h1>New contact message</h1><p><strong>From:</strong> ' . e($name) . ' &lt;'
+        . e((string) $email) . '&gt;</p><p><strong>Subject:</strong> ' . e($subject) . '</p><p>'
+        . nl2br(e($message), false) . '</p>';
+    $messageText = "From: {$name} <{$email}>\nSubject: {$subject}\n\n{$message}";
+    sendAdminNotificationEmail('New contact message', $messageHtml, $messageText);
+    sendConfiguredEmail(
+        'notifications',
+        (string) $email,
+        $name,
+        'We received your message',
+        '<h1>Thank you for reaching out</h1><p>Hello ' . e($name)
+            . ', we received your message and our team will be in touch soon.</p>',
+        "Hello {$name}, we received your message and our team will be in touch soon."
+    );
     jsonResponse(201, ['message' => 'Thank you for your note. Our team will be in touch soon.']);
 } catch (PDOException $exception) {
     error_log('Auraliya contact form submission failed: ' . $exception->getMessage());

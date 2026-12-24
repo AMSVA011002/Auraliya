@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/app.php';
+require_once __DIR__ . '/../includes/email.php';
 
 function payHereNotifyResponse(int $status, string $message): never
 {
@@ -71,6 +72,7 @@ if (!is_string($paymentReference) || strlen($paymentReference) > 100) {
 }
 
 $pdo = database();
+$emailNotification = null;
 try {
     $pdo->beginTransaction();
     $selectGateway = 'SELECT is_enabled FROM payment_gateway_settings WHERE id = 1';
@@ -84,7 +86,7 @@ try {
         payHereNotifyResponse(200, 'OK');
     }
 
-    $selectOrder = 'SELECT id, total_lkr, status, payment_status, payment_method FROM orders WHERE id = :id';
+    $selectOrder = 'SELECT id, total_lkr, status, payment_status, payment_method, customer_name, email FROM orders WHERE id = :id';
     if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
         $selectOrder .= ' FOR UPDATE';
     }
@@ -135,10 +137,11 @@ try {
             'status' => $nextOrderStatus,
             'id' => $order['id'],
         ]);
-        if ($updateOrder->rowCount() === 1 && $releaseInventory) {
+        $updated = $updateOrder->rowCount() === 1;
+        if ($updated && $releaseInventory) {
             restoreOrderInventory($pdo, (int) $order['id']);
         }
-        if ($updateOrder->rowCount() === 1 && $historyNote !== null) {
+        if ($updated && $historyNote !== null) {
             $pdo->prepare(
                 'INSERT INTO order_status_history (order_id, status, note) VALUES (:order_id, :status, :note)'
             )->execute([
@@ -147,8 +150,43 @@ try {
                 'note' => $historyNote,
             ]);
         }
+        if ($updated && ($order['payment_status'] !== $nextPaymentStatus || $order['status'] !== $nextOrderStatus)) {
+            $emailNotification = [
+                'order_id' => (int) $order['id'],
+                'customer_name' => (string) $order['customer_name'],
+                'email' => (string) $order['email'],
+                'order_status' => $nextOrderStatus,
+                'payment_status' => $nextPaymentStatus,
+            ];
+        }
     }
     $pdo->commit();
+    if ($emailNotification !== null) {
+        $notificationHtml = '<h1>Payment update for order #' . $emailNotification['order_id'] . '</h1><p>Hello '
+            . e($emailNotification['customer_name']) . ',</p><p>Order status: '
+            . e(ucfirst($emailNotification['order_status'])) . '<br>Payment status: '
+            . e(ucfirst($emailNotification['payment_status'])) . '.</p>';
+        $notificationText = 'Hello ' . $emailNotification['customer_name'] . ",\nOrder #"
+            . $emailNotification['order_id'] . ' status: ' . ucfirst($emailNotification['order_status'])
+            . "\nPayment status: " . ucfirst($emailNotification['payment_status']) . '.';
+        sendConfiguredEmail(
+            'notifications',
+            $emailNotification['email'],
+            $emailNotification['customer_name'],
+            'Payment update for order #' . $emailNotification['order_id'],
+            $notificationHtml,
+            $notificationText
+        );
+        sendAdminNotificationEmail(
+            'Payment update for order #' . $emailNotification['order_id'],
+            '<h1>PayHere payment update</h1><p>Order #' . $emailNotification['order_id'] . ' · '
+                . e(ucfirst($emailNotification['payment_status'])) . '</p><p>'
+                . e($emailNotification['customer_name']) . ' · ' . e($emailNotification['email']) . '</p>',
+            'PayHere payment update for order #' . $emailNotification['order_id'] . ': '
+                . ucfirst($emailNotification['payment_status']) . "\n" . $emailNotification['customer_name']
+                . ' · ' . $emailNotification['email']
+        );
+    }
     payHereNotifyResponse(200, 'OK');
 } catch (PDOException $exception) {
     if ($pdo->inTransaction()) {

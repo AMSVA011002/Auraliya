@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/admin-layout.php';
+require_once __DIR__ . '/../includes/email.php';
 $admin = requireAdmin();
 
 $allowedStatuses = ['pending', 'confirmed', 'fulfilled', 'cancelled'];
@@ -24,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pdo = database();
         try {
             $pdo->beginTransaction();
-            $selectOrder = 'SELECT status, payment_status FROM orders WHERE id = :id';
+            $selectOrder = 'SELECT status, payment_status, customer_name, email, tracking_number, tracking_url FROM orders WHERE id = :id';
             if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
                 $selectOrder .= ' FOR UPDATE';
             }
@@ -90,6 +91,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     ]);
                 }
                 $pdo->commit();
+                $nextTrackingNumber = $trackingNumber !== '' ? $trackingNumber : null;
+                $notifyCustomer = $currentStatus !== $status
+                    || $currentOrder['payment_status'] !== $paymentStatus
+                    || $currentOrder['tracking_number'] !== $nextTrackingNumber
+                    || $currentOrder['tracking_url'] !== $trackingUrl;
+                if ($notifyCustomer) {
+                    $updateSummary = '<h1>Order #' . $orderId . ' update</h1><p>Hello '
+                        . e($currentOrder['customer_name']) . ',</p><p>Your order status is now '
+                        . e(ucfirst($status)) . ' and payment status is ' . e(ucfirst($paymentStatus)) . '.</p>';
+                    if ($nextTrackingNumber !== null) {
+                        $updateSummary .= '<p>Tracking number: ' . e($nextTrackingNumber) . '</p>';
+                    }
+                    if ($trackingUrl !== null) {
+                        $updateSummary .= '<p><a href="' . e($trackingUrl) . '">Track your order</a></p>';
+                    }
+                    if ($statusNote !== '') {
+                        $updateSummary .= '<p>' . nl2br(e($statusNote), false) . '</p>';
+                    }
+                    $updateText = "Hello {$currentOrder['customer_name']},\nYour order #{$orderId} status is now "
+                        . ucfirst($status) . ' and payment status is ' . ucfirst($paymentStatus)
+                        . ($nextTrackingNumber !== null ? "\nTracking number: {$nextTrackingNumber}" : '')
+                        . ($trackingUrl !== null ? "\nTrack your order: {$trackingUrl}" : '')
+                        . ($statusNote !== '' ? "\n" . $statusNote : '');
+                    sendConfiguredEmail(
+                        'notifications',
+                        (string) $currentOrder['email'],
+                        (string) $currentOrder['customer_name'],
+                        'Order #' . $orderId . ' status update',
+                        $updateSummary,
+                        $updateText
+                    );
+                }
                 setFlash('success', 'Order details have been updated.');
             }
         } catch (PDOException $exception) {

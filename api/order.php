@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/app.php';
+require_once __DIR__ . '/../includes/email.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     header('Allow: POST');
@@ -189,6 +190,40 @@ try {
     }
 
     $pdo->commit();
+    $itemLinesHtml = '';
+    $itemLinesText = [];
+    foreach ($products as $product) {
+        $quantity = $quantities[(int) $product['id']];
+        $itemLinesHtml .= '<li>' . e($product['name']) . ' × ' . $quantity . '</li>';
+        $itemLinesText[] = $product['name'] . ' × ' . $quantity;
+    }
+    $paymentDescription = $paymentMethodCode === 'payhere'
+        ? 'Payment is pending confirmation from PayHere.'
+        : 'Payment status: unpaid.';
+    $bankInstructions = $paymentMethodCode === 'bank_transfer'
+        ? '<p>' . nl2br(e($selectedMethod['instructions']), false) . '</p>'
+        : '';
+    $orderHtml = '<h1>Thank you for your order</h1><p>Hello ' . e($name) . ',</p><p>We received order #'
+        . $orderId . ' for ' . e(moneyLkr($total)) . '.</p><ul>' . $itemLinesHtml . '</ul><p>'
+        . e($paymentDescription) . '</p>' . $bankInstructions;
+    $orderText = "Hello {$name},\n\nWe received order #{$orderId} for " . moneyLkr($total) . ".\n"
+        . implode("\n", $itemLinesText) . "\n{$paymentDescription}";
+    sendConfiguredEmail(
+        'notifications',
+        (string) $email,
+        $name,
+        'Order #' . $orderId . ' received',
+        $orderHtml,
+        $orderText
+    );
+    sendAdminNotificationEmail(
+        'New order #' . $orderId,
+        '<h1>New order received</h1><p>Order #' . $orderId . ' · ' . e(moneyLkr($total)) . '</p><p>'
+            . e($name) . ' · ' . e((string) $email) . ' · ' . e($phone) . '</p><ul>' . $itemLinesHtml . '</ul>',
+        "New order #{$orderId} · " . moneyLkr($total) . "\n{$name} · {$email} · {$phone}\n"
+            . implode("\n", $itemLinesText)
+    );
+
     $response = ['message' => 'Your order has been received.', 'order_id' => $orderId];
     if ($payment !== null) {
         $response['payment'] = $payment;
