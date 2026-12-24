@@ -126,8 +126,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $storedImagePaths = [];
         try {
             if ($uploadedImages !== []) {
-                foreach ($uploadedImages as $uploadedImage) {
-                    $storedImagePaths[] = storeUploadedImage($uploadedImage, 'products');
+                foreach ($uploadedImages as $index => $uploadedImage) {
+                    $storedImagePaths[] = storeUploadedProductImage(
+                        $uploadedImage,
+                        $values['sku'],
+                        $values['name'],
+                        $currentImageCount + $index + 1
+                    );
                 }
                 $values['image_path'] = $storedImagePaths[$coverImageIndex];
             }

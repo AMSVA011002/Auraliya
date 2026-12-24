@@ -243,7 +243,8 @@ function activeProducts(
     ?int $minPrice = null,
     ?int $maxPrice = null,
     bool $inStock = false,
-    string $sort = 'featured'
+    string $sort = 'featured',
+    bool $includeGallery = false
 ): array
 {
     $where = ['is_active = 1'];
@@ -284,7 +285,29 @@ function activeProducts(
     }
     $statement = database()->prepare($sql);
     $statement->execute($parameters);
-    return $statement->fetchAll();
+    $products = $statement->fetchAll();
+    if (!$includeGallery || $products === []) {
+        return $products;
+    }
+
+    $productIds = array_map(static fn (array $product): int => (int) $product['id'], $products);
+    $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+    $imageStatement = database()->prepare(
+        "SELECT product_id, image_path FROM product_images WHERE product_id IN ($placeholders)
+         ORDER BY product_id, is_cover DESC, sort_order, id"
+    );
+    $imageStatement->execute($productIds);
+    $galleryByProduct = [];
+    foreach ($imageStatement->fetchAll() as $image) {
+        $galleryByProduct[(int) $image['product_id']][] = (string) $image['image_path'];
+    }
+
+    foreach ($products as &$product) {
+        $product['gallery_images'] = $galleryByProduct[(int) $product['id']] ?? [(string) $product['image_path']];
+    }
+    unset($product);
+
+    return $products;
 }
 
 function productById(int $id): ?array

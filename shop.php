@@ -28,7 +28,7 @@ $sortOptions = ['featured', 'newest', 'price_asc', 'price_desc', 'name'];
 if (!in_array($sort, $sortOptions, true)) {
     $sort = 'featured';
 }
-$products = activeProducts($category, $search, null, $minPrice, $maxPrice, $inStock, $sort);
+$products = activeProducts($category, $search, null, $minPrice, $maxPrice, $inStock, $sort, true);
 
 renderSiteStart('Shop the Collection', 'Browse handcrafted Sri Lankan batik clothing, accessories, and homewares.');
 ?>

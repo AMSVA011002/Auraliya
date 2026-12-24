@@ -10,7 +10,7 @@ if ($productId === false || $productId === null || $productId < 1) {
     setFlash('error', 'That product link was not valid.');
     redirect('products.php');
 }
-$productQuery = database()->prepare('SELECT id, name, image_path FROM products WHERE id = :id');
+$productQuery = database()->prepare('SELECT id, sku, name, image_path FROM products WHERE id = :id');
 $productQuery->execute(['id' => $productId]);
 $product = $productQuery->fetch();
 if ($product === false) {
@@ -57,8 +57,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new RuntimeException('A product can have no more than 20 images. This product currently has ' . $existingCount . '.');
             }
 
-            foreach ($validated as $image) {
-                $storedPaths[] = storeUploadedImage($image, 'products');
+            foreach ($validated as $index => $image) {
+                $storedPaths[] = storeUploadedProductImage(
+                    $image,
+                    (string) $product['sku'],
+                    (string) $product['name'],
+                    $existingCount + $index + 1
+                );
             }
             $pdo->beginTransaction();
             $positionStatement = $pdo->prepare('SELECT COALESCE(MAX(sort_order), -1) FROM product_images WHERE product_id = :product_id');

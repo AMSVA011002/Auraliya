@@ -5,14 +5,14 @@ require_once __DIR__ . '/includes/layout.php';
 
 $categories = productCategories();
 $categoryLabels = ['Apparel' => 'Wear it', 'Accessories' => 'Take it along', 'Home' => 'Make it home'];
-$latestProducts = activeProducts(limit: 40, sort: 'newest');
+$latestProducts = activeProducts(limit: 40, sort: 'newest', includeGallery: true);
 $productsById = [];
 foreach ($latestProducts as $product) {
     $product['home_latest'] = true;
     $productsById[(int) $product['id']] = $product;
 }
 foreach ($categories as $category) {
-    foreach (activeProducts(category: $category, limit: 40, sort: 'newest') as $product) {
+    foreach (activeProducts(category: $category, limit: 40, sort: 'newest', includeGallery: true) as $product) {
         $productId = (int) $product['id'];
         if (!array_key_exists($productId, $productsById)) {
             $product['home_latest'] = false;

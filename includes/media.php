@@ -85,22 +85,70 @@ function uploadedImageFiles(string $field, bool $multiple = false): array
 
 function storeUploadedImage(array $image, string $kind): string
 {
-    if (!in_array($kind, ['products', 'profiles'], true)
-        || !isset($image['tmp_name'], $image['extension'])
-        || !is_string($image['tmp_name']) || !is_uploaded_file($image['tmp_name'])
+    do {
+        $filename = bin2hex(random_bytes(16)) . '.' . ($image['extension'] ?? '');
+        $storedPath = storeUploadedImageAs($image, $kind, $filename);
+    } while ($storedPath === null);
+
+    return $storedPath;
+}
+
+function storeUploadedProductImage(array $image, string $productSku, string $productName, int $sequence): string
+{
+    if (!preg_match('/^[A-Z0-9][A-Z0-9_-]{1,63}$/', $productSku)
+        || $sequence < 1 || !isset($image['extension'])
         || !in_array($image['extension'], ['jpg', 'png', 'webp'], true)) {
         throw new RuntimeException('The image upload was not valid.');
     }
 
-    $relativeDirectory = 'uploads/' . $kind;
-    $absoluteDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $kind;
+    $name = preg_replace('/[^A-Za-z0-9]+/', '-', trim($productName));
+    $name = trim((string) $name, '-');
+    if ($name === '') {
+        $name = 'product';
+    }
+
+    do {
+        $filename = 'AureliaLuxe_' . $name . '_' . str_pad((string) $sequence, 2, '0', STR_PAD_LEFT)
+            . '.' . $image['extension'];
+        $storedPath = storeUploadedImageAs($image, 'products', $filename, $productSku);
+        $sequence++;
+    } while ($storedPath === null);
+
+    return $storedPath;
+}
+
+function storeUploadedImageAs(array $image, string $kind, string $filename, ?string $subdirectory = null): ?string
+{
+    if (!in_array($kind, ['products', 'profiles'], true)
+        || !isset($image['tmp_name'], $image['extension'])
+        || !is_string($image['tmp_name']) || !is_uploaded_file($image['tmp_name'])
+        || !in_array($image['extension'], ['jpg', 'png', 'webp'], true)
+        || !preg_match('/^(?:[a-f0-9]{32}|AureliaLuxe_[A-Za-z0-9-]+_[0-9]+)\.(?:jpg|png|webp)$/', $filename)
+        || ($subdirectory !== null && ($kind !== 'products'
+            || !preg_match('/^[A-Z0-9][A-Z0-9_-]{1,63}$/', $subdirectory)))) {
+        throw new RuntimeException('The image upload was not valid.');
+    }
+
+    $relativeDirectory = 'uploads/' . $kind . ($subdirectory !== null ? '/' . $subdirectory : '');
+    $absoluteDirectory = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'uploads' . DIRECTORY_SEPARATOR . $kind
+        . ($subdirectory !== null ? DIRECTORY_SEPARATOR . $subdirectory : '');
     if (!is_dir($absoluteDirectory) && !mkdir($absoluteDirectory, 0755, true) && !is_dir($absoluteDirectory)) {
         throw new RuntimeException('The image upload folder could not be created.');
     }
 
-    $filename = bin2hex(random_bytes(16)) . '.' . $image['extension'];
     $destination = $absoluteDirectory . DIRECTORY_SEPARATOR . $filename;
+    $reservedFile = @fopen($destination, 'x');
+    if ($reservedFile === false) {
+        if (file_exists($destination)) {
+            return null;
+        }
+        throw new RuntimeException('The image upload folder could not be written to.');
+    }
+    fclose($reservedFile);
     if (!move_uploaded_file($image['tmp_name'], $destination)) {
+        if (!unlink($destination)) {
+            error_log('Auraliya could not remove an incomplete image upload: ' . $destination);
+        }
         throw new RuntimeException('The image could not be saved. Check the uploads folder permissions.');
     }
     return $relativeDirectory . '/' . $filename;
@@ -108,7 +156,10 @@ function storeUploadedImage(array $image, string $kind): string
 
 function removeUploadedImage(string $relativePath): void
 {
-    if (!preg_match('#^uploads/(products|profiles)/[a-f0-9]{32}\.(jpg|png|webp)$#', $relativePath)) {
+    if (!preg_match(
+        '#^uploads/(?:products/(?:[a-f0-9]{32}\.(?:jpg|png|webp)|AureliaLuxe_[A-Za-z0-9-]+_[0-9]+\.(?:jpg|png|webp)|[A-Z0-9][A-Z0-9_-]{1,63}/AureliaLuxe_[A-Za-z0-9-]+_[0-9]+\.(?:jpg|png|webp))|profiles/[a-f0-9]{32}\.(?:jpg|png|webp))$#',
+        $relativePath
+    )) {
         return;
     }
 

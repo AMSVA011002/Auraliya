@@ -19,6 +19,27 @@
         },
     ]));
     const productCards = [...document.querySelectorAll(".product-column")];
+    document.querySelectorAll(".product-card-gallery").forEach((gallery) => {
+        const images = JSON.parse(gallery.dataset.galleryImages || "[]");
+        const image = gallery.querySelector("[data-gallery-image]");
+        const imageCount = gallery.querySelector(".product-gallery-count");
+        const productName = gallery.dataset.productName || "";
+        let currentIndex = 0;
+
+        const showImage = (index) => {
+            currentIndex = (index + images.length) % images.length;
+            image.src = images[currentIndex];
+            image.alt = currentIndex === 0 ? productName : `${productName} — view ${currentIndex + 1}`;
+            imageCount.textContent = `${currentIndex + 1} / ${images.length}`;
+        };
+
+        gallery.querySelector(".product-gallery-previous").addEventListener("click", () => {
+            showImage(currentIndex - 1);
+        });
+        gallery.querySelector(".product-gallery-next").addEventListener("click", () => {
+            showImage(currentIndex + 1);
+        });
+    });
     const cartCount = document.getElementById("cartCount");
     const drawerCount = document.getElementById("drawerCount");
     const cartItems = document.getElementById("cartItems");

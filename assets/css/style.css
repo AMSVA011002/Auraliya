@@ -91,6 +91,10 @@ button, input, textarea { font: inherit; }
 .product-image-wrap { position: relative; overflow: hidden; aspect-ratio: .86; background: #e7e2d5; }
 .product-image-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
 .product-card:hover .product-image-wrap img { transform: scale(1.045); }
+.product-gallery-arrow { position: absolute; top: 50%; z-index: 3; display: grid; width: 34px; height: 34px; padding: 0; place-items: center; transform: translateY(-50%); border: 1px solid rgba(6, 12, 59, .12); border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--ink); cursor: pointer; }
+.product-gallery-previous { left: 10px; }
+.product-gallery-next { right: 10px; }
+.product-gallery-count { position: absolute; bottom: 10px; left: 10px; z-index: 3; padding: 4px 8px; border-radius: 20px; background: rgba(255, 255, 255, .92); color: var(--ink); font-size: 9px; line-height: 1.3; }
 .product-image-wrap.sage { background: #d8ddcf; }
 .product-image-wrap.rose { background: #ead9d1; }
 .product-image-wrap.sand { background: #e5ddcd; }
