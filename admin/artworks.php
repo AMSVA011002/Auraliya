@@ -142,13 +142,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$artworks = database()->query(
+$search = trim(inputString($_GET, 'q'));
+$artworkSql =
     'SELECT a.id, a.name, a.image_path,
         (SELECT COUNT(*) FROM products p WHERE p.image_path = a.image_path) AS product_uses,
         (SELECT COUNT(*) FROM product_images i WHERE i.image_path = a.image_path) AS gallery_uses
-     FROM product_artworks a
-     ORDER BY a.name, a.id'
-)->fetchAll();
+     FROM product_artworks a';
+$artworkParameters = [];
+if ($search !== '') {
+    $artworkSql .= ' WHERE a.name LIKE :name_search';
+    $artworkParameters['name_search'] = '%' . $search . '%';
+}
+$artworkSql .= ' ORDER BY a.name, a.id';
+$artworkStatement = database()->prepare($artworkSql);
+$artworkStatement->execute($artworkParameters);
+$artworks = $artworkStatement->fetchAll();
 
 renderAdminStart('Artwork library', 'artworks');
 ?>
@@ -167,7 +175,14 @@ renderAdminStart('Artwork library', 'artworks');
         <div class="admin-form-actions"><button class="admin-primary-button" type="submit"><i class="bi bi-plus-lg" aria-hidden="true"></i> Add artwork</button></div>
     </form>
 </section>
+<section class="admin-panel">
+    <div class="admin-panel-heading">
+        <div><h2>Artwork library <span class="admin-count"><?= count($artworks) ?></span></h2></div>
+        <form class="admin-search" method="get" action="artworks.php" autocomplete="off"><label class="visually-hidden" for="artworkSearch">Search artwork</label><input id="artworkSearch" name="q" data-auto-search autocomplete="off" value="<?= e($search) ?>" placeholder="Search artwork (3+ chars)" maxlength="120"><button type="button" data-clear-search aria-label="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
+    </div>
+</section>
 <section class="admin-artwork-library-grid">
+    <?php if ($artworks === []): ?><div class="admin-panel admin-empty"><i class="bi bi-images" aria-hidden="true"></i><p><?= $search === '' ? 'Your artwork library is empty.' : 'No artwork matched your search.' ?></p></div><?php endif; ?>
     <?php foreach ($artworks as $artwork): ?>
         <article class="admin-panel admin-artwork-library-card">
             <img src="../<?= e($artwork['image_path']) ?>" alt="<?= e($artwork['name']) ?>" loading="lazy">

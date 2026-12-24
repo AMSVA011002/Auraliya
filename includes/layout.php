@@ -155,6 +155,7 @@ function renderSiteFooter(): void
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/search.js" defer></script>
     <script src="assets/js/app.js" defer></script>
     </body>
     </html>

@@ -26,7 +26,7 @@ renderAdminStart('Customers', 'customers');
 <section class="admin-panel">
     <div class="admin-panel-heading">
         <div><h2>Customer accounts <span class="admin-count"><?= count($customers) ?></span></h2></div>
-        <form class="admin-search" method="get" action="customers.php"><label class="visually-hidden" for="customerSearch">Search customers</label><input id="customerSearch" name="q" value="<?= e($search) ?>" placeholder="Search name or email" maxlength="100"><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
+        <form class="admin-search" method="get" action="customers.php" autocomplete="off"><label class="visually-hidden" for="customerSearch">Search customers</label><input id="customerSearch" name="q" data-auto-search autocomplete="off" value="<?= e($search) ?>" placeholder="Search name or email (3+ chars)" maxlength="100"><button type="button" data-clear-search aria-label="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
     </div>
     <?php if ($customers === []): ?>
         <div class="admin-empty"><i class="bi bi-people" aria-hidden="true"></i><p>No customers found.</p></div>

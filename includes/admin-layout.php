@@ -61,6 +61,7 @@ function renderAdminEnd(): void
     ?>
         </main>
     </div>
+    <script src="../assets/js/search.js" defer></script>
     </body>
     </html>
     <?php

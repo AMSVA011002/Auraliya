@@ -42,10 +42,13 @@ renderSiteStart('Shop the Collection', 'Browse handcrafted Sri Lankan batik clot
         <span><?= count($products) ?> <?= count($products) === 1 ? 'little find' : 'little finds' ?></span>
         <a class="text-link" href="shop.php">Clear all filters</a>
     </div>
-    <form class="shop-filters" method="get" action="shop.php">
+    <form class="shop-filters" method="get" action="shop.php" autocomplete="off">
         <div class="shop-filter-field shop-search-field">
             <label for="shopSearch">Search</label>
-            <input id="shopSearch" name="q" type="search" value="<?= e($search) ?>" placeholder="Name or SKU" maxlength="100">
+            <div class="shop-search-control">
+                <input id="shopSearch" name="q" type="search" data-auto-search autocomplete="off" value="<?= e($search) ?>" placeholder="Name or SKU (3+ characters)" maxlength="100">
+                <button class="shop-search-clear" type="button" data-clear-search aria-label="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+            </div>
         </div>
         <div class="shop-filter-field">
             <label for="shopCategory">Category</label>

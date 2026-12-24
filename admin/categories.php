@@ -113,13 +113,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$categories = database()->query(
+$search = trim(inputString($_GET, 'q'));
+$categoryStatement = database()->prepare(
     'SELECT c.name, c.created_at, COUNT(p.id) AS product_count
      FROM product_categories c
      LEFT JOIN products p ON p.category = c.name
+     WHERE c.name LIKE :name_search
      GROUP BY c.name, c.created_at
      ORDER BY c.name'
-)->fetchAll();
+);
+$categoryStatement->execute(['name_search' => '%' . $search . '%']);
+$categories = $categoryStatement->fetchAll();
 
 renderAdminStart('Categories', 'categories');
 ?>
@@ -136,7 +140,10 @@ renderAdminStart('Categories', 'categories');
     </form>
 </section>
 <section class="admin-panel">
-    <div class="admin-panel-heading"><div><h2>Manage categories <span class="admin-count"><?= count($categories) ?></span></h2></div></div>
+    <div class="admin-panel-heading">
+        <div><h2>Manage categories <span class="admin-count"><?= count($categories) ?></span></h2></div>
+        <form class="admin-search" method="get" action="categories.php" autocomplete="off"><label class="visually-hidden" for="categorySearch">Search categories</label><input id="categorySearch" name="q" data-auto-search autocomplete="off" value="<?= e($search) ?>" placeholder="Search category (3+ chars)" maxlength="60"><button type="button" data-clear-search aria-label="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
+    </div>
     <div class="admin-table-wrap">
         <table class="admin-table">
             <thead><tr><th>Category</th><th>Products</th><th>Actions</th></tr></thead>

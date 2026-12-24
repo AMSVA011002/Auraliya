@@ -39,7 +39,7 @@ renderAdminStart('Products', 'products');
 </section>
 <section class="admin-panel">
     <div class="admin-panel-heading"><div><h2>All products <span class="admin-count"><?= count($products) ?></span></h2></div>
-        <form class="admin-search" method="get" action="products.php"><label class="visually-hidden" for="productSearch">Search products</label><input id="productSearch" name="q" value="<?= e($search) ?>" placeholder="Search name or SKU" maxlength="100"><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
+        <form class="admin-search" method="get" action="products.php" autocomplete="off"><label class="visually-hidden" for="productSearch">Search products</label><input id="productSearch" name="q" data-auto-search autocomplete="off" value="<?= e($search) ?>" placeholder="Search name or SKU (3+ chars)" maxlength="100"><button type="button" data-clear-search aria-label="Clear search" hidden><i class="bi bi-x-lg" aria-hidden="true"></i></button><button type="submit" aria-label="Search"><i class="bi bi-search" aria-hidden="true"></i></button></form>
     </div>
     <?php if ($products === []): ?>
         <div class="admin-empty"><i class="bi bi-bag" aria-hidden="true"></i><p>No products found.</p><a href="product-form.php">Add your first product</a></div>
