@@ -59,6 +59,9 @@ $expectedSignature = strtoupper(md5(
 if (!hash_equals($expectedSignature, strtoupper($values['md5sig']))) {
     payHereNotifyResponse(400, 'Invalid notification');
 }
+if ((int) $gateway['is_enabled'] !== 1) {
+    payHereNotifyResponse(200, 'OK');
+}
 
 $amountParts = explode('.', $values['payhere_amount'], 2);
 $amountCents = ((int) $amountParts[0] * 100) + (int) str_pad($amountParts[1] ?? '', 2, '0');
@@ -70,6 +73,17 @@ if (!is_string($paymentReference) || strlen($paymentReference) > 100) {
 $pdo = database();
 try {
     $pdo->beginTransaction();
+    $selectGateway = 'SELECT is_enabled FROM payment_gateway_settings WHERE id = 1';
+    if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
+        $selectGateway .= ' FOR UPDATE';
+    }
+    $gatewayStatement = $pdo->query($selectGateway);
+    $currentGateway = $gatewayStatement->fetch();
+    if ($currentGateway === false || (int) $currentGateway['is_enabled'] !== 1) {
+        $pdo->rollBack();
+        payHereNotifyResponse(200, 'OK');
+    }
+
     $selectOrder = 'SELECT id, total_lkr, status, payment_status, payment_method FROM orders WHERE id = :id';
     if ($pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql') {
         $selectOrder .= ' FOR UPDATE';
@@ -90,11 +104,14 @@ try {
         -3 => 'refunded',
         default => 'pending',
     };
-    if ($order['payment_status'] !== 'paid' && $order['payment_status'] !== 'refunded') {
+    if ($order['payment_status'] !== 'refunded'
+        && ($order['payment_status'] !== 'paid' || $statusCode === -3)) {
         $nextOrderStatus = $order['status'];
         $historyNote = null;
         $releaseInventory = false;
-        if (in_array($statusCode, [-1, -2], true) && $order['status'] === 'pending') {
+        if ($statusCode === -3) {
+            $historyNote = 'Payment refunded via PayHere';
+        } elseif (in_array($statusCode, [-1, -2], true) && $order['status'] === 'pending') {
             $nextOrderStatus = 'cancelled';
             $historyNote = 'PayHere payment failed or was cancelled; reserved inventory was released.';
             $releaseInventory = true;
@@ -123,7 +140,7 @@ try {
                 'INSERT INTO order_status_history (order_id, status, note) VALUES (:order_id, :status, :note)'
             )->execute([
                 'order_id' => $order['id'],
-                'status' => $nextOrderStatus,
+                'status' => $statusCode === -3 ? 'refunded' : $nextOrderStatus,
                 'note' => $historyNote,
             ]);
         }

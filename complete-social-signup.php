@@ -25,6 +25,11 @@ $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();
+    if (inputString($_POST, 'action') === 'cancel') {
+        unset($_SESSION['pending_social_profile']);
+        redirect('login.php');
+    }
+
     $values['first_name'] = trim(inputString($_POST, 'first_name'));
     $values['last_name'] = trim(inputString($_POST, 'last_name'));
     $values['email'] = strtolower(trim(inputString($_POST, 'email')));
@@ -99,7 +104,11 @@ renderSiteStart('Complete your account');
             <div class="auth-field"><label for="email">Contact email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<?= e($values['email']) ?>" required></div>
             <button class="button button-dark w-100" type="submit">Finish creating my account <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
         </form>
-        <p class="auth-switch"><a href="login.php">Cancel and return to sign in</a></p>
+        <form class="auth-switch" method="post" action="complete-social-signup.php">
+            <?= csrfField() ?>
+            <input type="hidden" name="action" value="cancel">
+            <button class="text-link" type="submit">Cancel and return to sign in</button>
+        </form>
     </section>
 </main>
 <?php renderSiteFooter(); ?>

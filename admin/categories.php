@@ -62,8 +62,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $pdo->beginTransaction();
                 $pdo->prepare('UPDATE products SET category = :new_name, updated_at = CURRENT_TIMESTAMP WHERE category = :old_name')
                     ->execute(['new_name' => $nameValue, 'old_name' => $oldName]);
-                $pdo->prepare('UPDATE product_categories SET name = :new_name WHERE name = :old_name')
-                    ->execute(['new_name' => $nameValue, 'old_name' => $oldName]);
+                if ($oldName !== $nameValue && strcasecmp($oldName, $nameValue) === 0) {
+                    // MySQL's case-insensitive primary key requires a temporary value for case-only renames.
+                    $temporaryName = '__category_rename_' . bin2hex(random_bytes(16));
+                    $pdo->prepare('UPDATE product_categories SET name = :temporary_name WHERE name = :old_name')
+                        ->execute(['temporary_name' => $temporaryName, 'old_name' => $oldName]);
+                    $pdo->prepare('UPDATE product_categories SET name = :new_name WHERE name = :temporary_name')
+                        ->execute(['new_name' => $nameValue, 'temporary_name' => $temporaryName]);
+                } else {
+                    $pdo->prepare('UPDATE product_categories SET name = :new_name WHERE name = :old_name')
+                        ->execute(['new_name' => $nameValue, 'old_name' => $oldName]);
+                }
                 $pdo->commit();
                 setFlash('success', 'The category and its products have been updated.');
                 redirect('categories.php');

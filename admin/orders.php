@@ -36,14 +36,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 setFlash('error', 'That order could not be found.');
             } else {
                 $currentStatus = (string) $currentOrder['status'];
+                if ($currentStatus === 'fulfilled' && $status === 'cancelled') {
+                    $pdo->rollBack();
+                    setFlash('error', 'A fulfilled order cannot be cancelled.');
+                    redirect('orders.php');
+                }
                 if ($currentStatus !== 'cancelled' && $status === 'cancelled') {
-                    restoreOrderInventory($pdo, $orderId);
-                } elseif ($currentStatus === 'cancelled' && $status !== 'cancelled') {
+                    if ($paymentStatus !== 'paid') {
+                        restoreOrderInventory($pdo, $orderId);
+                    }
+                } elseif ($currentStatus === 'cancelled' && $status !== 'cancelled'
+                    && $currentOrder['payment_status'] !== 'paid') {
                     $itemStatement = $pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id = :order_id');
                     $itemStatement->execute(['order_id' => $orderId]);
                     $reserveStock = $pdo->prepare(
                         'UPDATE products SET stock_quantity = stock_quantity - :quantity_to_subtract
-                         WHERE id = :id AND stock_quantity >= :minimum_quantity'
+                         WHERE id = :id AND is_active = 1 AND stock_quantity >= :minimum_quantity'
                     );
                     foreach ($itemStatement->fetchAll() as $item) {
                         $reserveStock->execute([
@@ -53,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         ]);
                         if ($reserveStock->rowCount() !== 1) {
                             $pdo->rollBack();
-                            setFlash('error', 'There is not enough stock to reopen this order.');
+                            setFlash('error', 'One or more products are inactive or do not have enough stock to reopen this order.');
                             redirect('orders.php');
                         }
                     }

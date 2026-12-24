@@ -19,7 +19,7 @@ This document describes the security features and deployment requirements of Aur
 - Keep database credentials, OAuth secrets, `APP_ENCRYPTION_KEY`, and payment credentials out of source control and web-accessible files. Use a least-privilege database account. Back up `APP_ENCRYPTION_KEY` securely and keep it stable; losing it prevents decrypting saved PayHere credentials.
 - Keep uploaded files non-executable and writable only by the application account. Set PHP upload limits deliberately and monitor storage usage.
 - The PHP built-in server is for local development only. Bind it to `127.0.0.1`; it does not apply `.htaccess` rules and must not be exposed to a network.
-- Replace the sample administrator credentials and starter policy text before deployment. Review payment, privacy, and account-recovery procedures for the production business.
+- Create administrator accounts with `php tools/create-admin.php`; no default administrator credentials are installed. Replace the starter policy text before deployment and review payment, privacy, and account-recovery procedures for the production business.
 
 ## Reporting a vulnerability
 

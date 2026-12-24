@@ -43,6 +43,9 @@ if ($id !== null) {
 
 $categories = productCategories();
 $artworks = productArtworks();
+$existingSkus = $product === null
+    ? array_column(database()->query('SELECT sku FROM products')->fetchAll(), 'sku')
+    : [];
 $artworkPaths = array_column($artworks, 'image_path');
 $defaultCategory = in_array('Apparel', $categories, true) ? 'Apparel' : ($categories[0] ?? '');
 $defaultArtworkPath = in_array('assets/images/kandy-wrap.svg', $artworkPaths, true)
@@ -184,6 +187,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     }
                 }
                 $parameters['id'] = $product['id'];
+                $parameters['image_path'] = $storedImagePaths !== []
+                    ? $storedImagePaths[$coverImageIndex]
+                    : (string) $product['image_path'];
                 $statement = database()->prepare(
                     'UPDATE products SET sku = :sku, name = :name, category = :category, description = :description,
                      image_path = :image_path, badge = :badge, price_lkr = :price_lkr, stock_quantity = :stock_quantity,
@@ -241,7 +247,7 @@ renderAdminStart($product === null ? 'Add product' : 'Edit product', 'products')
         <?= csrfField() ?>
         <?php if ($product !== null): ?><input type="hidden" name="id" value="<?= (int) $product['id'] ?>"><?php endif; ?>
         <div class="admin-form-grid">
-            <div class="admin-form-field"><label for="sku">SKU</label><input id="sku" data-auto-generate="<?= $product === null ? 'true' : 'false' ?>" value="<?= e($values['sku']) ?>" readonly aria-describedby="sku-hint"><span class="admin-muted" id="sku-hint"><?= $product === null ? 'Generated from the product name. A number is added if needed to keep it unique.' : 'SKU stays fixed after the product is created.' ?></span></div>
+            <div class="admin-form-field"><label for="sku">SKU</label><input id="sku" data-auto-generate="<?= $product === null ? 'true' : 'false' ?>" data-existing-skus="<?= e(json_encode($existingSkus, JSON_THROW_ON_ERROR)) ?>" value="<?= e($values['sku']) ?>" readonly aria-describedby="sku-hint"><span class="admin-muted" id="sku-hint"><?= $product === null ? 'Generated from the product name. A number is added if needed to keep it unique.' : 'SKU stays fixed after the product is created.' ?></span></div>
             <div class="admin-form-field"><label for="name">Product name</label><input id="name" name="name" value="<?= e($values['name']) ?>" maxlength="160" required></div>
             <div class="admin-form-field"><label for="category">Category</label><select id="category" name="category" <?= $categories === [] ? 'disabled' : '' ?>><?php foreach ($categories as $category): ?><option value="<?= e($category) ?>" <?= $values['category'] === $category ? 'selected' : '' ?>><?= e($category) ?></option><?php endforeach; ?></select><a class="admin-text-link" href="categories.php">Manage categories</a></div>
             <div class="admin-form-field"><label for="price">Price (LKR)</label><input id="price" name="price_lkr" type="number" min="1" max="20000000" step="1" value="<?= e($values['price_lkr']) ?>" required></div>

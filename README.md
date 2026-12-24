@@ -4,7 +4,7 @@ A modern Sri Lankan batik storefront with product galleries, customer accounts, 
 
 ## Requirements
 
-- PHP 8.3+ with `pdo_mysql`, `fileinfo`, and `openssl` enabled
+- PHP 8.1+ with `pdo_mysql`, `fileinfo`, and `openssl` enabled
 - `allow_url_fopen=On` for Google, Facebook, and X OAuth HTTP requests
 - MySQL 8.4+ for a regular install; `pdo_sqlite` is optional for local previews
 - Writable `uploads/products` and `uploads/profiles` directories

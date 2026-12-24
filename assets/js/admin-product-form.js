@@ -9,9 +9,18 @@
     const clearSelectionButton = document.getElementById('clear-image-selection');
 
     if (nameInput && skuInput && skuInput.dataset.autoGenerate === 'true') {
+        const existingSkus = new Set(JSON.parse(skuInput.dataset.existingSkus || '[]').map((sku) => sku.toUpperCase()));
         const updateSku = () => {
             const slug = nameInput.value.trim().toUpperCase().replace(/[^A-Z0-9]+/g, '-').replace(/^-|-$/g, '');
-            skuInput.value = `SKU-${(slug || 'PRODUCT').slice(0, 60)}`;
+            const base = `SKU-${(slug || 'PRODUCT').slice(0, 60)}`;
+            for (let suffix = 1; ; suffix += 1) {
+                const suffixText = suffix === 1 ? '' : `-${suffix}`;
+                const candidate = `${base.slice(0, 64 - suffixText.length)}${suffixText}`;
+                if (!existingSkus.has(candidate)) {
+                    skuInput.value = candidate;
+                    break;
+                }
+            }
         };
         nameInput.addEventListener('input', updateSku);
     }
@@ -29,7 +38,7 @@
         };
 
         const restoreImage = () => {
-            imagePreview.src = artworkSelect ? `../${artworkSelect.value}` : defaultImage;
+            imagePreview.src = artworkSelect && artworkSelect.value ? `../${artworkSelect.value}` : defaultImage;
         };
 
         const renderSelectedImages = () => {

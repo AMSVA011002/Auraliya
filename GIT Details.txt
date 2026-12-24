@@ -1,0 +1,9 @@
+
+1. Force Push Your Current Branch (Most Common)
+
+If you want to push all your local files on your active branch (e.g., main) and completely overwrite the remote branch:
+bash
+
+git add .
+git commit -m "Overwrite remote with local changes"
+git push --force origin main

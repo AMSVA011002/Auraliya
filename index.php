@@ -3,13 +3,15 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/includes/layout.php';
 
+$categories = productCategories();
+$categoryLabels = ['Apparel' => 'Wear it', 'Accessories' => 'Take it along', 'Home' => 'Make it home'];
 $latestProducts = activeProducts(limit: 40, sort: 'newest');
 $productsById = [];
 foreach ($latestProducts as $product) {
     $product['home_latest'] = true;
     $productsById[(int) $product['id']] = $product;
 }
-foreach (['Apparel', 'Accessories', 'Home'] as $category) {
+foreach ($categories as $category) {
     foreach (activeProducts(category: $category, limit: 40, sort: 'newest') as $product) {
         $productId = (int) $product['id'];
         if (!array_key_exists($productId, $productsById)) {
@@ -59,10 +61,11 @@ renderSiteStart('Sri Lankan Batik · Handcrafted Island Style', 'Discover though
         </div>
 
         <div class="category-pills" role="group" aria-label="Filter products by category">
-            <button class="category-pill active" type="button" data-filter="All">All the good things</button>
-            <button class="category-pill" type="button" data-filter="Apparel">Wear it</button>
-            <button class="category-pill" type="button" data-filter="Accessories">Take it along</button>
-            <button class="category-pill" type="button" data-filter="Home">Make it home</button>
+            <button class="category-pill active" type="button" data-filter-all="true">All the good things</button>
+            <?php foreach ($categories as $category): ?>
+                <?php $categoryLabel = $categoryLabels[$category] ?? $category; ?>
+                <button class="category-pill" type="button" data-filter="<?= e($category) ?>"><?= e($categoryLabel) ?></button>
+            <?php endforeach; ?>
         </div>
 
         <div class="row g-4 product-grid" id="productGrid">

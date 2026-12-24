@@ -18,6 +18,24 @@ if ($product === false) {
     redirect('products.php');
 }
 
+$imageCountStatement = database()->prepare('SELECT COUNT(*) FROM product_images WHERE product_id = :product_id');
+$imageCountStatement->execute(['product_id' => $productId]);
+if ((int) $imageCountStatement->fetchColumn() === 0) {
+    try {
+        database()->prepare(
+            'INSERT INTO product_images (product_id, image_path, sort_order, is_cover)
+             VALUES (:product_id, :image_path, 0, 1)'
+        )->execute(['product_id' => $productId, 'image_path' => $product['image_path']]);
+    } catch (PDOException $exception) {
+        $imageCountStatement->execute(['product_id' => $productId]);
+        if ((int) $imageCountStatement->fetchColumn() === 0) {
+            error_log('Auraliya product gallery initialization failed: ' . $exception->getMessage());
+            setFlash('error', 'We could not initialize this product gallery just now.');
+            redirect('products.php');
+        }
+    }
+}
+
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verifyCsrf();

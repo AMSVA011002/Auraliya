@@ -205,7 +205,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $sentCount++;
                 } catch (PHPMailer\PHPMailer\Exception $exception) {
                     $failedCount++;
-                    $safeError = preg_replace('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', '[email]', $exception->getMessage());
+                    $safeError = preg_replace('/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', '[email]', $exception->getMessage())
+                        ?? 'Mailer error could not be sanitized.';
                     error_log('Auraliya promotion delivery failed for admin ' . $admin['id'] . ': ' . $safeError);
                 }
             }
